@@ -4,8 +4,8 @@ requires = ["setuptools>=77", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "traffic-simulator-tp4"
-version = "1.0.0"
+name = "traffic-simulator"            # nom pour « pip install » (avec tiret)
+version = "1.1.0"
 description = "Package Python de simulation de trafic routier"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -32,7 +32,7 @@ test = ["pytest>=7.0", "pytest-cov>=4.0"]
 docs = ["sphinx>=7.0"]
 accel = ["numpy>=1.24", "numba>=0.58", "cython>=3.0"]
 profil = ["snakeviz>=2.2", "line_profiler>=4.0", "memory_profiler>=0.61"]
-dev = ["traffic-simulator-tp4[test,docs,profil,accel]", "flake8>=6.0", "build", "twine"]
+dev = ["traffic-simulator[test,docs,profil,accel]", "flake8>=6.0", "build", "twine"]
 
 [project.scripts]
 simulateur-trafic = "simulateur_trafic.__main__:main"

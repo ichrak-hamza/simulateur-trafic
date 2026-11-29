@@ -20,4 +20,4 @@ Le projet suit l'arborescence recommandée par le cours : le code vit dans
 
    >>> import simulateur_trafic
    >>> simulateur_trafic.__version__
-   '1.0.0'
+   '1.1.0'

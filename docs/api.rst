@@ -13,6 +13,7 @@ Modèles
 .. automodule:: simulateur_trafic.models.vehicule
 .. automodule:: simulateur_trafic.models.route
 .. automodule:: simulateur_trafic.models.reseau
+.. automodule:: simulateur_trafic.models.traffic_lights
 .. automodule:: simulateur_trafic.models.validation
 
 Cœur

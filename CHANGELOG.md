@@ -3,6 +3,19 @@ Historique des versions
 
 Versionnement sémantique MAJOR.MINOR.PATCH.
 
+1.1.0 (TP5 : feux de circulation et CI)
+---------------------------------------
+
+* Nouvelle classe ``TrafficLight`` (``models/traffic_lights.py``) : cycle RED,
+  GREEN, ORANGE, durées validées, ``change_state``, ``update``, ``can_pass``,
+  ``reset``, ``get_state``.
+* ``Intersection.feu`` / ``associer_feu`` et ``ReseauRoutier.ajouter_feu`` : un
+  véhicule ne traverse une intersection à feu que si le feu est vert. Les feux
+  avancent à chaque ``mettre_a_jour``. Clé ``feu`` facultative dans la
+  configuration JSON. Réseau sans feu : comportement inchangé.
+* Tests ``tests/test_traffic_lights.py`` ; intégration continue GitHub Actions
+  (``.github/workflows/ci.yml``).
+
 1.0.0 (distribution)
 --------------------
 
