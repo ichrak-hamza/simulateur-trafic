@@ -1,0 +1,5 @@
+total 108
+drwxr-xr-x 2 root root  4096 Nov 27 10:40 .
+drwxr-xr-x 9 root root  4096 Nov 27 10:40 ..
+-rw-r--r-- 1 root root 33105 Nov 27 10:40 traffic_simulator-1.0.0-py3-none-any.whl
+-rw-r--r-- 1 root root 62265 Nov 27 10:40 traffic_simulator-1.0.0.tar.gz

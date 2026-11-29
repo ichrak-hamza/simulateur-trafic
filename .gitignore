@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.coverage
+htmlcov/
+docs/_build/
+*.egg-info/
+.venv/
+test_env/
+build/
+*.so
+*.c
+.numba_cache/
+.ruff_cache/
+.pypirc

@@ -1,0 +1,9 @@
+include LICENSE README.md CHANGELOG.md pytest.ini .flake8 requirements.txt
+include data/config_reseau.json
+recursive-include src/simulateur_trafic *.pyx
+recursive-include tests *.py
+recursive-include docs *.rst *.py
+recursive-include outils *.py
+prune rapport
+prune resultats
+global-exclude __pycache__ *.py[cod] *.so *.c

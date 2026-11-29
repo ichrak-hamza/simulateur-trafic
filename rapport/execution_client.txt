@@ -1,0 +1,23 @@
+$ cd hors_projet   (dossier situé en dehors du projet source)
+$ python client.py
+Package : /home/claude/tp4/test_env/lib/python3.13/site-packages/simulateur_trafic/__init__.py
+Version : 1.0.0
+Injection V1 : True
+Injection V2 : True
+V1 arrivé : True | V2 arrivé : True
+Résumé : {
+  "vehicules_arrives": 30,
+  "vitesse_moyenne_globale_kmh": 42.36,
+  "temps_parcours_moyen_s": 240.0,
+  "vitesses_moyennes_par_route": {
+    "R1": 46.69,
+    "R2": 38.04
+  },
+  "zones_congestion": [
+    {
+      "route": "R2",
+      "tours_congestionnes": 2,
+      "occupation_max": 0.13333333333333333
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+Historique des versions
+=======================
+
+Versionnement sémantique MAJOR.MINOR.PATCH.
+
+2.1.0
+-----
+
+* Noyau de déplacement accéléré en trois versions (Python, Numba, Cython) :
+  ``simulateur_trafic.accel``. Aucun changement du comportement existant.
+
+2.0.0
+-----
+
+* Passage à l'arborescence ``src/simulateur_trafic/`` : un seul package à nom
+  unique (les anciens packages ``core``, ``models`` et ``out`` sont devenus
+  ``simulateur_trafic.core``, ``.models`` et ``.out``). **Changement
+  incompatible** des chemins d'import, d'où la version majeure.
+* ``__version__`` et exports dans ``simulateur_trafic/__init__.py``.
+* Exceptions personnalisées (``simulateur_trafic.exceptions``).
+* Exemples exécutables (doctest) dans les docstrings, documentation Sphinx.
+* Nouveaux niveaux de tests : intégration, fonctionnel, régression,
+  acceptation, performance ; markers pytest.
+
+1.0.0
+-----
+
+* Première version stable : validation des paramètres, docstrings, README.

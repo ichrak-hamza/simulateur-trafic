@@ -1,0 +1,17 @@
+$ python -m pip install dist/traffic_simulator-1.0.0-py3-none-any.whl
+Downloading tzdata-2026.6-py2.py3-none-any.whl (348 kB)
+Installing collected packages: tzdata, pyparsing, pillow, packaging, numpy, kiwisolver, fonttools, cycler, python-dateutil, contourpy, matplotlib, traffic-simulator
+
+Successfully installed contourpy-1.4.0 cycler-0.12.1 fonttools-4.69.1 kiwisolver-1.5.1 matplotlib-3.11.2 numpy-2.5.5 packaging-26.4 pillow-13.0.0 pyparsing-3.3.3 python-dateutil-4.0.0 traffic-simulator-1.0.0 tzdata-2026.6
+
+$ python -m pip show traffic-simulator
+Name: traffic-simulator
+Version: 1.0.0
+Summary: Package Python de simulation de trafic routier
+Home-page: 
+Author: Ichrak
+Author-email: 
+License-Expression: MIT
+Location: /home/claude/tp4/test_env/lib/python3.13/site-packages
+Requires: matplotlib
+Required-by: 

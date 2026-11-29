@@ -1,0 +1,5 @@
+adding 'traffic_simulator-1.0.0.dist-info/entry_points.txt'
+adding 'traffic_simulator-1.0.0.dist-info/top_level.txt'
+adding 'traffic_simulator-1.0.0.dist-info/RECORD'
+removing build/bdist.linux-x86_64/wheel
+Successfully built traffic_simulator-1.0.0.tar.gz and traffic_simulator-1.0.0-py3-none-any.whl
