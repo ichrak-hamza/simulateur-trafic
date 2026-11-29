@@ -9,6 +9,7 @@ from simulateur_trafic.exceptions import (
     TypeInvalideError,
 )
 from simulateur_trafic.models.route import Route
+from simulateur_trafic.models.traffic_lights import TrafficLight
 from simulateur_trafic.models.validation import (
     valider_entier,
     valider_reel_positif,
@@ -19,8 +20,10 @@ from simulateur_trafic.models.validation import (
 class Intersection:
     """Nœud du réseau reliant des routes entrantes et sortantes.
 
-    Responsabilité : limiter le débit, c'est-à-dire le nombre de véhicules
-    autorisés à la traverser pendant un pas de simulation.
+    Responsabilités : limiter le débit, c'est-à-dire le nombre de véhicules
+    autorisés à la traverser pendant un pas de simulation, et, si un feu de
+    circulation lui est associé, n'autoriser le passage que lorsque ce feu est
+    vert.
 
     Attributes:
         nom (str): identifiant de l'intersection.
@@ -28,6 +31,8 @@ class Intersection:
         routes_entrantes (list[Route]): routes qui arrivent à l'intersection.
         routes_sortantes (list[Route]): routes qui en partent.
         passages (int): véhicules déjà passés pendant le pas courant.
+        feu (TrafficLight | None): feu de circulation de l'intersection
+            (``None`` : pas de feu, le passage n'est limité que par le débit).
 
     Example:
         >>> carrefour = Intersection("A", capacite_passage=2)
@@ -63,6 +68,46 @@ class Intersection:
         self.routes_entrantes = []
         self.routes_sortantes = []
         self.passages = 0
+        self.feu = None
+
+    def associer_feu(self, feu):
+        """Associe un feu de circulation à l'intersection.
+
+        Args:
+            feu (TrafficLight): feu qui contrôle le passage.
+
+        Raises:
+            TypeInvalideError: si ``feu`` n'est pas un :class:`TrafficLight`.
+
+        Example:
+            >>> carrefour = Intersection("A")
+            >>> carrefour.associer_feu(TrafficLight("F1"))
+            >>> carrefour.peut_laisser_passer()  # le feu démarre au rouge
+            False
+        """
+        if not isinstance(feu, TrafficLight):
+            raise TypeInvalideError(
+                f"feu doit être un TrafficLight (reçu : {type(feu).__name__})"
+            )
+        self.feu = feu
+
+    def mettre_a_jour_feu(self, delta_t):
+        """Fait avancer le feu de ``delta_t`` secondes (sans effet s'il n'y a
+        pas de feu).
+
+        Args:
+            delta_t (float): durée du pas en secondes.
+        """
+        if self.feu is not None:
+            self.feu.update(delta_t)
+
+    def feu_autorise(self):
+        """Indique si le feu autorise le passage.
+
+        Returns:
+            bool: ``True`` s'il n'y a pas de feu ou si le feu est vert.
+        """
+        return self.feu is None or self.feu.can_pass()
 
     def nouveau_tour(self):
         """Remet à zéro le compteur de passages au début d'un pas de
@@ -70,12 +115,13 @@ class Intersection:
         self.passages = 0
 
     def peut_laisser_passer(self):
-        """Indique si le débit du pas courant n'est pas encore atteint.
+        """Indique si un véhicule supplémentaire peut passer : le feu (s'il y
+        en a un) est vert et le débit du pas courant n'est pas atteint.
 
         Returns:
             bool: ``True`` si un véhicule supplémentaire peut passer.
         """
-        return self.passages < self.capacite_passage
+        return self.feu_autorise() and self.passages < self.capacite_passage
 
     def enregistrer_passage(self):
         """Comptabilise le passage d'un véhicule pendant le pas courant."""
@@ -149,6 +195,33 @@ class ReseauRoutier:
             raise ElementDejaExistantError(f"L'intersection {nom} existe déjà")
         self.intersections[nom] = intersection
 
+    def ajouter_feu(self, nom_intersection, feu):
+        """Associe un feu de circulation à une intersection du réseau.
+
+        Les feux avancent à chaque pas de :meth:`mettre_a_jour` ; un véhicule
+        arrivé en bout de route attend tant que le feu n'est pas vert.
+
+        Args:
+            nom_intersection (str): nom d'une intersection existante.
+            feu (TrafficLight): feu à associer (remplace le précédent).
+
+        Raises:
+            ElementInconnuError: si l'intersection n'existe pas.
+            TypeInvalideError: si ``feu`` n'est pas un :class:`TrafficLight`.
+
+        Example:
+            >>> reseau = ReseauRoutier()
+            >>> reseau.ajouter_route(Route("R1", 1.0, 50, "A", "B"))
+            >>> reseau.ajouter_feu("B", TrafficLight("F1"))
+            >>> reseau.intersections["B"].feu.get_state()
+            'RED'
+        """
+        if nom_intersection not in self.intersections:
+            raise ElementInconnuError(
+                f"Intersection inconnue : {nom_intersection!r}"
+            )
+        self.intersections[nom_intersection].associer_feu(feu)
+
     def ajouter_route(self, route):
         """Ajoute une route et crée ses intersections d'extrémité si elles
         n'existent pas.
@@ -180,8 +253,10 @@ class ReseauRoutier:
         (JSON chargé).
 
         Clés lues : ``intersections`` (optionnel, liste de ``{nom,
-        capacite_passage}``) et ``routes`` (obligatoire, liste de ``{nom,
-        longueur, limite_vitesse, origine, destination, capacite?}``).
+        capacite_passage?, feu?}`` où ``feu`` est ``{red_duration,
+        green_duration, orange_duration, light_id?}``) et ``routes``
+        (obligatoire, liste de ``{nom, longueur, limite_vitesse, origine,
+        destination, capacite?}``).
 
         Args:
             config (dict): configuration du réseau.
@@ -211,6 +286,8 @@ class ReseauRoutier:
                 reseau.ajouter_intersection(
                     i["nom"], i.get("capacite_passage", 3)
                 )
+                if "feu" in i:
+                    reseau.ajouter_feu(i["nom"], cls._feu_depuis_config(i))
             for r in routes:
                 reseau.ajouter_route(
                     Route(
@@ -228,6 +305,34 @@ class ReseauRoutier:
                 f"{erreur!r}"
             ) from erreur
         return reseau
+
+    @staticmethod
+    def _feu_depuis_config(intersection_config):
+        """Construit le feu décrit dans la configuration d'une intersection.
+
+        Args:
+            intersection_config (dict): entrée de la liste ``intersections``
+                contenant la clé ``feu``.
+
+        Returns:
+            TrafficLight: feu construit (identifiant par défaut ``F-<nom>``).
+
+        Raises:
+            ConfigurationInvalideError: si ``feu`` n'est pas un dictionnaire.
+            KeyError: si une durée manque (convertie par l'appelant).
+        """
+        cfg = intersection_config["feu"]
+        if not isinstance(cfg, dict):
+            raise ConfigurationInvalideError(
+                "Le champ 'feu' d'une intersection doit être un objet "
+                "avec red_duration, green_duration et orange_duration"
+            )
+        return TrafficLight(
+            cfg.get("light_id", f"F-{intersection_config['nom']}"),
+            cfg["red_duration"],
+            cfg["green_duration"],
+            cfg["orange_duration"],
+        )
 
     # --- itinéraires ---
     def plus_court_chemin(self, depart, arrivee):
@@ -337,8 +442,12 @@ class ReseauRoutier:
         return True
 
     def mettre_a_jour(self, delta_t):
-        """Effectue un pas de simulation : avance sur chaque route, puis gère
-        les intersections.
+        """Effectue un pas de simulation : fait avancer les feux, avance sur
+        chaque route, puis gère les intersections.
+
+        Un véhicule arrivé en bout de route ne traverse une intersection munie
+        d'un feu que si ce feu est vert ; sinon (rouge ou orange) il reste à
+        l'arrêt et son temps d'attente augmente.
 
         Les transitions entre routes ont lieu après tous les déplacements, afin
         qu'un véhicule n'avance pas deux fois dans le même pas.
@@ -354,6 +463,7 @@ class ReseauRoutier:
         valider_reel_positif(delta_t, "delta_t")
         for inter in self.intersections.values():
             inter.nouveau_tour()
+            inter.mettre_a_jour_feu(delta_t)
         arrivees = []
         for route in self.routes.values():
             arrivees.extend(route.mettre_a_jour_vehicules(delta_t))

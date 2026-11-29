@@ -3,6 +3,15 @@ Historique des versions
 
 Versionnement sémantique MAJOR.MINOR.PATCH.
 
+1.1.0 (TP5)
+-----------
+
+* Feux de circulation : classe ``TrafficLight`` associée aux intersections
+  (``ReseauRoutier.ajouter_feu``, clé ``feu`` de la configuration). Un véhicule
+  ne traverse une intersection à feu que si le feu est vert. Réseau sans feu
+  inchangé.
+* Intégration continue avec GitHub Actions (``.github/workflows/ci.yml``).
+
 2.1.0
 -----
 

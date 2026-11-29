@@ -1,0 +1,158 @@
+{
+  "intersections": [
+    {
+      "nom": "A",
+      "capacite_passage": 4
+    },
+    {
+      "nom": "B",
+      "capacite_passage": 4,
+      "feu": {
+        "light_id": "F-B",
+        "red_duration": 30,
+        "green_duration": 25,
+        "orange_duration": 5
+      }
+    },
+    {
+      "nom": "C",
+      "capacite_passage": 4
+    },
+    {
+      "nom": "D",
+      "capacite_passage": 4,
+      "feu": {
+        "light_id": "F-D",
+        "red_duration": 20,
+        "green_duration": 30,
+        "orange_duration": 5
+      }
+    },
+    {
+      "nom": "E",
+      "capacite_passage": 2
+    }
+  ],
+  "routes": [
+    {
+      "nom": "R1",
+      "origine": "A",
+      "destination": "B",
+      "longueur": 3.0,
+      "limite_vitesse": 50,
+      "capacite": 25
+    },
+    {
+      "nom": "R2",
+      "origine": "B",
+      "destination": "C",
+      "longueur": 2.5,
+      "limite_vitesse": 50,
+      "capacite": 20
+    },
+    {
+      "nom": "R3",
+      "origine": "C",
+      "destination": "D",
+      "longueur": 3.0,
+      "limite_vitesse": 50,
+      "capacite": 25
+    },
+    {
+      "nom": "R4",
+      "origine": "D",
+      "destination": "A",
+      "longueur": 2.5,
+      "limite_vitesse": 50,
+      "capacite": 20
+    },
+    {
+      "nom": "R5",
+      "origine": "B",
+      "destination": "E",
+      "longueur": 1.5,
+      "limite_vitesse": 30,
+      "capacite": 10
+    },
+    {
+      "nom": "R6",
+      "origine": "E",
+      "destination": "D",
+      "longueur": 1.5,
+      "limite_vitesse": 30,
+      "capacite": 10
+    },
+    {
+      "nom": "R7",
+      "origine": "A",
+      "destination": "E",
+      "longueur": 2.0,
+      "limite_vitesse": 90,
+      "capacite": 15
+    },
+    {
+      "nom": "R8",
+      "origine": "B",
+      "destination": "A",
+      "longueur": 3.0,
+      "limite_vitesse": 50,
+      "capacite": 25
+    },
+    {
+      "nom": "R9",
+      "origine": "C",
+      "destination": "B",
+      "longueur": 2.5,
+      "limite_vitesse": 50,
+      "capacite": 20
+    },
+    {
+      "nom": "R10",
+      "origine": "D",
+      "destination": "C",
+      "longueur": 3.0,
+      "limite_vitesse": 50,
+      "capacite": 25
+    },
+    {
+      "nom": "R11",
+      "origine": "E",
+      "destination": "B",
+      "longueur": 1.5,
+      "limite_vitesse": 30,
+      "capacite": 10
+    }
+  ],
+  "vehicules": [
+    {
+      "id": "V001",
+      "route_depart": "R1",
+      "destination": "D",
+      "vitesse_desiree": 60,
+      "tour_depart": 0
+    },
+    {
+      "id": "V002",
+      "route_depart": "R2",
+      "destination": "A",
+      "vitesse_desiree": 45,
+      "tour_depart": 2
+    },
+    {
+      "id": "V003",
+      "route_depart": "R7",
+      "destination": "C",
+      "vitesse_desiree": 80,
+      "tour_depart": 5
+    }
+  ],
+  "generation": {
+    "nombre": 200,
+    "etalement_tours": 15,
+    "vitesse_desiree": [
+      40,
+      90
+    ],
+    "graine": 42
+  }
+}

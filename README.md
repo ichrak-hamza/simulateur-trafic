@@ -17,6 +17,8 @@ statistique et export des résultats (CSV, JSON, graphiques).
   congestion (de 100 % à 20 % de la vitesse), aucun dépassement, écart minimal de 5 m.
 - **Intersections** : nombre limité de véhicules autorisés à passer par pas ; une règle de
   patience (`ReseauRoutier.PATIENCE_S`, 300 s) évite les interblocages.
+- **Feux de circulation** (`TrafficLight`) : cycle rouge, vert, orange associé à une
+  intersection ; un véhicule arrivé en bout de route ne traverse que si le feu est vert.
 - **Génération aléatoire reproductible** de véhicules (graine fixée dans la configuration).
 - **Analyse** : vitesses moyennes, zones de congestion, temps de parcours.
 - **Sorties** : affichage console, `historique.csv`, `resume.json`, états intermédiaires JSON
@@ -74,12 +76,13 @@ simulateur_trafic/
 │   ├── __main__.py               # ligne de commande (python -m simulateur_trafic)
 │   ├── exceptions.py             # exceptions personnalisées
 │   ├── core/                     # simulateur.py, analyseur.py
-│   ├── models/                   # vehicule.py, route.py, reseau.py, validation.py
+│   ├── models/                   # vehicule.py, route.py, reseau.py, traffic_lights.py, validation.py
 │   └── out/                      # affichage.py, export.py
 ├── tests/                        # suite pytest (voir « Tests »)
 ├── docs/                         # documentation Sphinx (make html)
 ├── outils/                       # profilage.py, scenarios.py
-├── data/config_reseau.json
+├── data/                         # config_reseau.json, config_feux.json (réseau avec feux)
+├── .github/workflows/ci.yml      # intégration continue (GitHub Actions)
 ├── rapport/                      # preuves de la distribution (twine check, installation)
 ├── pyproject.toml  setup.py  MANIFEST.in  LICENSE  pytest.ini  .flake8
 ├── requirements.txt  CHANGELOG.md  client.py   # client.py : exemple hors projet
@@ -144,6 +147,36 @@ print(v.arrive)                          # True
 Unités : longueurs en km, vitesses en km/h, `delta_t` en secondes. Seule la clé `routes` est
 obligatoire ; `capacite` vaut par défaut un véhicule tous les 7 m.
 
+### Feux de circulation
+
+Un feu suit le cycle RED, GREEN, ORANGE, RED et démarre au rouge. Seul le vert autorise le
+passage ; le rouge et l'orange font arrêter le véhicule en bout de route.
+
+```python
+import simulateur_trafic as st
+
+feu = st.TrafficLight("F1", red_duration=30, green_duration=25, orange_duration=5)
+feu.update(30)                 # fin du rouge
+print(feu.get_state(), feu.can_pass())     # GREEN True
+
+reseau = st.ReseauRoutier()
+reseau.ajouter_route(st.Route("R1", 0.5, 50, "A", "B"))
+reseau.ajouter_route(st.Route("R2", 0.5, 50, "B", "C"))
+reseau.ajouter_feu("B", st.TrafficLight("F1"))   # feu à l'intersection B
+```
+
+Dans le fichier de configuration, un feu se décrit dans l'intersection (voir
+`data/config_feux.json`) :
+
+```json
+{"nom": "B", "capacite_passage": 4,
+ "feu": {"red_duration": 30, "green_duration": 25, "orange_duration": 5}}
+```
+
+Durées en secondes, strictement positives (`ValueError` sinon). Les feux avancent de `delta_t`
+à chaque pas ; l'arrivée à la destination finale n'est pas bloquée par un feu, et la règle de
+patience ne force jamais un feu rouge.
+
 ### Erreurs levées
 
 Toutes les erreurs volontaires héritent de `SimulateurError`
@@ -193,6 +226,7 @@ python -m unittest -v tests.test_unittest_exemple
 | `test_acceptation.py` | acceptation (ligne de commande, critères A1 à A5) | `acceptance` |
 | `test_performance.py` | performance (budgets de temps) | `performance`, `slow` |
 | `test_exceptions.py` | exceptions personnalisées | |
+| `test_traffic_lights.py` | feux de circulation : unitaires, paramétrés, véhicule face au feu, non-régression | |
 | `test_fixtures_avancees.py` | fixtures : yield, paramétrées, chaînées, scopes | |
 | `test_unittest_exemple.py` | version `unittest` (setUp/tearDown) | |
 | `test_cli_et_couverture.py` | `main()` en-processus et branches rares | |

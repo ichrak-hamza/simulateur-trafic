@@ -115,3 +115,39 @@ def valider_entier(valeur, nom, minimum=0):
             f"{nom} doit être >= {minimum} (reçu : {valeur})"
         )
     return valeur
+
+
+def valider_reel_non_negatif(valeur, nom):
+    """Vérifie qu'une valeur est un nombre réel fini positif ou nul.
+
+    Args:
+        valeur: valeur à contrôler.
+        nom (str): nom du paramètre, utilisé dans le message d'erreur.
+
+    Returns:
+        int | float: la valeur, inchangée.
+
+    Raises:
+        TypeInvalideError: si ``valeur`` n'est pas un nombre réel (ou est un
+            booléen).
+        ValeurInvalideError: si ``valeur`` est NaN, infinie ou négative.
+
+    Example:
+        >>> valider_reel_non_negatif(0, "temps")
+        0
+        >>> try:
+        ...     valider_reel_non_negatif(-1, "temps")
+        ... except ValueError as erreur:
+        ...     print(erreur)
+        temps doit être un nombre fini positif ou nul (reçu : -1)
+    """
+    if isinstance(valeur, bool) or not isinstance(valeur, Real):
+        raise TypeInvalideError(
+            f"{nom} doit être un nombre (reçu : {type(valeur).__name__})"
+        )
+    if not math.isfinite(valeur) or valeur < 0:
+        raise ValeurInvalideError(
+            f"{nom} doit être un nombre fini positif ou nul (reçu : "
+            f"{valeur})"
+        )
+    return valeur
