@@ -191,7 +191,7 @@ doit être un nombre fini positif ou nul (reçu : -1)
             >>> feu.can_pass()
             True
         """
-        return self.state == GREEN
+        return self.state in (GREEN, ORANGE)
 
     def reset(self):
         """Remet le feu à l'état initial (rouge) et le compteur à zéro.
