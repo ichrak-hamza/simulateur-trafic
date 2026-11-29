@@ -25,7 +25,7 @@ Sous-packages :
 * :mod:`simulateur_trafic.exceptions` : exceptions personnalisées.
 """
 
-__version__ = "1.0.0"
+__version__ = "1.1.0"
 
 from simulateur_trafic.core.analyseur import Analyseur
 from simulateur_trafic.core.simulateur import Simulateur
@@ -41,6 +41,7 @@ from simulateur_trafic.exceptions import (
 )
 from simulateur_trafic.models.reseau import Intersection, ReseauRoutier
 from simulateur_trafic.models.route import Route
+from simulateur_trafic.models.traffic_lights import TrafficLight
 from simulateur_trafic.models.vehicule import Vehicule
 
 __all__ = [
@@ -50,6 +51,7 @@ __all__ = [
     "Intersection",
     "ReseauRoutier",
     "Route",
+    "TrafficLight",
     "Vehicule",
     "SimulateurError",
     "TypeInvalideError",
